@@ -26,6 +26,7 @@ app.use(helmet({
   contentSecurityPolicy: { directives: {
     'img-src': ["'self'", 'https:', 'data:', 'blob:'],
     'script-src': ["'self'", 'https://checkout.razorpay.com'],
+    'form-action': ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
     'connect-src': ["'self'", 'https://*.razorpay.com'],
     'frame-src': ['https://www.openstreetmap.org', 'https://*.razorpay.com'],
     'upgrade-insecure-requests': production ? [] : null,
@@ -60,6 +61,8 @@ app.use('/api', api.apiError);
 
 // Serve the compiled React app and let React Router resolve browser refreshes.
 const dist = path.resolve(__dirname, '../frontend/dist');
+// SPA navigation retains the first document's policy when a guest opens checkout.
+app.use(helmet.crossOriginOpenerPolicy({ policy: 'same-origin-allow-popups' }));
 app.use(express.static(dist, { index: false }));
 app.get('/{*path}', (req, res) => {
   res.sendFile(path.join(dist, 'index.html'), error => {
